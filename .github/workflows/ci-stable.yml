@@ -1,0 +1,13 @@
+name: CI for stable
+
+on:
+  push:
+    branches: [ stable ]
+  pull_request:
+    branches: [ stable ]
+
+jobs:
+  ci:
+    uses: byeolang/build-common/.github/workflows/build.yml@v0.1.11
+    with:
+      package: true

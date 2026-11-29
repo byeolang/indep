@@ -46,6 +46,7 @@ ELSE(EMSCRIPTEN)
         OWNER_WRITE OWNER_READ OWNER_EXECUTE
         GROUP_READ GROUP_EXECUTE
         WORLD_READ WORLD_EXECUTE)
+    by_package(TARGETS ${moduleName} HEADER_DIRS ${BY_MODULE_DIR})
 ENDIF(EMSCRIPTEN)
 set_target_properties(${moduleName} PROPERTIES SUFFIX ".${BY_LIBRARY_EXTENSION}")
 target_link_libraries(${moduleName} ${dependencies})
