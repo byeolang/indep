@@ -128,7 +128,7 @@ CPack and uploads each package as an artifact named after the zip file.
 ```yaml
 jobs:
   ci:
-    uses: byeolang/build-common/.github/workflows/build.yml@v0.1.12
+    uses: byeolang/build-common/.github/workflows/build.yml@v0.1.11
     with:
       flex-bison: true
       package: true

@@ -128,6 +128,9 @@ function(by_package)
         # the rpath is replaced, not appended: an absolute one such as /usr/local/lib
         # could load another installed copy instead of the packaged one.
         # this changes the installed copies only; binaries in bin/ keep their build rpath.
+        # link directories outside the build tree, such as bin/, are not added either:
+        # they are paths of the build machine.
+        set_property(TARGET ${_by_target} PROPERTY INSTALL_RPATH_USE_LINK_PATH FALSE)
         if(APPLE)
             set_property(TARGET ${_by_target} PROPERTY INSTALL_RPATH "@loader_path")
         elseif(UNIX)
@@ -182,6 +185,8 @@ function(by_package)
     set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY ON)
     # package only our component of this build tree.
     set(CPACK_INSTALL_CMAKE_PROJECTS "${CMAKE_BINARY_DIR};${PROJECT_NAME};${_by_component};/")
+    # keep CPack's staging directory in the build tree, whichever directory cpack runs from.
+    set(CPACK_PACKAGE_DIRECTORY "${CMAKE_BINARY_DIR}")
     set(CPACK_OUTPUT_FILE_PREFIX "${CMAKE_BINARY_DIR}/package")
     include(CPack)
 
