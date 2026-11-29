@@ -80,7 +80,7 @@ namespace by {
         };
 
         class iterator {
-            typedef me owner; // must precede ME(iterator), which rebinds me to this class.
+            typedef __me owner; // __me, not me: gcc rejects using me right before ME(iterator) rebinds it.
             BY(ME(iterator))
 
         public:
