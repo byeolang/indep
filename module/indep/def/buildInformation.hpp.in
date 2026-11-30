@@ -21,7 +21,7 @@
 #define BY_BUILD_VER_PATCH         @BY_VER_PATCH@
 #define BY_BUILD_VER_VALUE         BY_STR(BY_BUILD_VER_MAJOR) "." BY_STR(BY_BUILD_VER_MINOR) "." BY_STR(BY_BUILD_VER_PATCH)
 #define BY_BUILD_GIT_COMMIT_HASH   "@GIT_COMMIT_HASH@"
-#define BY_BUILD_VER               "@VER_NAME@ Update" BY_BUILD_VER_VALUE
+#define BY_BUILD_VER               "@BY_VER_STRING@"
 #define BY_BUILD_TYPENAME          "@CMAKE_BUILD_TYPE@"
 #define BY_IS_DBG                  @BY_IS_DBG@
 #define BY_BUILD_PLATFORM_NAME     "@CMAKE_SYSTEM_NAME@"

@@ -11,6 +11,23 @@ foreach(def ${defCandidates})
 endforeach(def)
 add_definitions(${defines})
 
+#  version string: "<name> Update <x.y.z>", or just "<x.y.z>" when the host
+#  project gives no VERSION_NAME.
+set(BY_VER_VALUE "${BY_VER_MAJOR}.${BY_VER_MINOR}.${BY_VER_PATCH}")
+if(VERSION_NAME)
+    set(BY_VER_STRING "${VERSION_NAME} Update ${BY_VER_VALUE}")
+else()
+    set(BY_VER_STRING "${BY_VER_VALUE}")
+endif()
+
+#  commit of the top-level project, not of this copy fetched under it.
+execute_process(
+    COMMAND git rev-parse --short HEAD
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    OUTPUT_VARIABLE GIT_COMMIT_HASH
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+    ERROR_QUIET)
+
 #  expanding:
 set(configures
     "def/buildInformation.hpp.in"
