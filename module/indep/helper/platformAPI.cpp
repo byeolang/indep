@@ -1,6 +1,7 @@
 #include "indep/helper/platformAPI.hpp"
 
 #include "indep/helper/typeTrait.hpp"
+#include "indep/macro/when.hpp"
 #include <cstdarg>
 #if BY_BUILD_PLATFORM == BY_TYPE_WINDOWS
 #    include <windows.h>
@@ -32,7 +33,6 @@
 namespace by {
 
     namespace platformAPI {
-        constexpr nint PATH_MAX_LEN = 256;
         using namespace std;
 
 #if defined(BY_BUILD_PLATFORM_IS_LINUX) || defined(BY_BUILD_PLATFORM_IS_MAC)
@@ -145,16 +145,22 @@ namespace by {
 
         string getExecPath() {
 #if BY_BUILD_PLATFORM == BY_TYPE_LINUX
-            nchar res[PATH_MAX_LEN];
-            nuint count = readlink("/proc/self/exe", res, PATH_MAX_LEN);
-
-            return string(res, (count > 0) ? count : 0);
+            // readlink() neither terminates the path nor reports truncation: a result that fills
+            // the buffer may be cut, so grow the buffer until the path fits.
+            for(ncnt len = 256; len <= 65536; len *= 2) {
+                vector<nchar> buf(len);
+                ssize_t count = readlink("/proc/self/exe", buf.data(), len);
+                WHEN(count < 0) .ret(string());
+                WHEN((ncnt) count < len) .ret(string(buf.data(), count));
+            }
+            return string();
 #elif BY_BUILD_PLATFORM == BY_TYPE_MACOS
-            nchar res[PATH_MAX_LEN];
-            nuint size = PATH_MAX_LEN + 1;
-
-            _NSGetExecutablePath(res, &size);
-            return string(res, size);
+            // asking with an empty buffer fails but tells the size the path needs, terminator included.
+            uint32_t size = 0;
+            _NSGetExecutablePath(nullptr, &size);
+            vector<nchar> buf(size + 1);
+            WHEN(_NSGetExecutablePath(buf.data(), &size) != 0) .ret(string());
+            return string(buf.data());
 #else
             return string();
 #endif

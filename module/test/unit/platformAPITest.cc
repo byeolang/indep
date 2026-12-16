@@ -1,5 +1,7 @@
 #include "test/common/dep.hpp"
 
+#include <filesystem>
+
 using namespace by;
 
 TEST(platformAPITest, createNowTime) {
@@ -54,10 +56,12 @@ TEST(platformAPITest, formatWithFloat) {
 }
 
 TEST(platformAPITest, getExecPath) {
-    nbool notWindows = buildFeature::platform::get() != by::buildFeature::WINDOW;
-    std::string path = platformAPI::getExecPath();
-    // Path may be empty on Windows, but should be valid on POSIX
-    ASSERT_TRUE(notWindows && path.size() > 0);
+    WHEN(buildFeature::platform::get() == by::buildFeature::WINDOW) .ret(); // not implemented there yet.
+
+    std::filesystem::path path = platformAPI::getExecPath();
+    ASSERT_TRUE(path.is_absolute());
+    ASSERT_TRUE(std::filesystem::is_regular_file(path));
+    ASSERT_EQ(path.stem(), "test");
 }
 
 TEST(platformAPITest, getNowMs) {
