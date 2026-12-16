@@ -96,8 +96,8 @@ namespace by {
 
         /**
          * @brief Retrieves absolute path of currently running executable
-         * @return Absolute path on Linux/macOS, empty string on Windows or error
-         * @note Uses /proc/self/exe on Linux, _NSGetExecutablePath on macOS
+         * @return Absolute path, in utf-8 on Windows; empty string on error or other platforms
+         * @note Uses /proc/self/exe on Linux, _NSGetExecutablePath on macOS, GetModuleFileNameW on Windows
          */
         _nout std::string getExecPath();
 

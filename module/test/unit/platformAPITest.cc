@@ -56,8 +56,6 @@ TEST(platformAPITest, formatWithFloat) {
 }
 
 TEST(platformAPITest, getExecPath) {
-    WHEN(buildFeature::platform::get() == by::buildFeature::WINDOW) .ret(); // not implemented there yet.
-
     std::filesystem::path path = platformAPI::getExecPath();
     ASSERT_TRUE(path.is_absolute());
     ASSERT_TRUE(std::filesystem::is_regular_file(path));

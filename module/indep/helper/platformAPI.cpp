@@ -143,6 +143,17 @@ namespace by {
 
         void log(const std::string* it) BY_SIDE_FUNC(log);
 
+#if BY_BUILD_PLATFORM == BY_TYPE_WINDOWS
+        namespace {
+            string _toUtf8(const wchar_t* wide, nint len) {
+                nint size = WideCharToMultiByte(CP_UTF8, 0, wide, len, nullptr, 0, nullptr, nullptr);
+                string res(size, '\0');
+                WideCharToMultiByte(CP_UTF8, 0, wide, len, res.data(), size, nullptr, nullptr);
+                return res;
+            }
+        }
+#endif
+
         string getExecPath() {
 #if BY_BUILD_PLATFORM == BY_TYPE_LINUX
             // readlink() neither terminates the path nor reports truncation: a result that fills
@@ -161,6 +172,15 @@ namespace by {
             vector<nchar> buf(size + 1);
             WHEN(_NSGetExecutablePath(buf.data(), &size) != 0) .ret(string());
             return string(buf.data());
+#elif BY_BUILD_PLATFORM == BY_TYPE_WINDOWS
+            // GetModuleFileNameW() fills the whole buffer when the path was cut, so grow until it fits.
+            for(DWORD len = 256; len <= 32768; len *= 2) {
+                vector<wchar_t> buf(len);
+                DWORD count = GetModuleFileNameW(nullptr, buf.data(), len);
+                WHEN(count == 0) .ret(string());
+                WHEN(count < len) .ret(_toUtf8(buf.data(), count));
+            }
+            return string();
 #else
             return string();
 #endif
