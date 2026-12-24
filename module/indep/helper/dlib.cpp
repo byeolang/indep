@@ -32,6 +32,24 @@ namespace by {
         return *this;
     }
 
+    std::vector<std::string> me::makePaths(const std::string& name) {
+        nbool isStd = name == "c" || name == "m";
+#ifdef BY_BUILD_PLATFORM_IS_WINDOWS
+        WHEN(isStd) .ret(std::vector<std::string>{"ucrtbase.dll"});
+        return {name + ".dll", name};
+#elif defined(BY_BUILD_PLATFORM_IS_MAC)
+        WHEN(isStd) .ret(std::vector<std::string>{"/usr/lib/libSystem.B.dylib"});
+        // the loader doesn't look into the directory of Homebrew on Apple silicon.
+        const std::string& framework = name + ".framework/" + name;
+        return {"lib" + name + ".dylib", "/opt/homebrew/lib/lib" + name + ".dylib", framework,
+            "/Library/Frameworks/" + framework, "/System/Library/Frameworks/" + framework, name};
+#else
+        // `libc.so` is a text file for the linker, not a library.
+        WHEN(isStd) .ret(std::vector<std::string>{"lib" + name + ".so.6"});
+        return {"lib" + name + ".so", name};
+#endif
+    }
+
     const std::string& me::getPath() const { return _path; }
 
     void me::setPath(const std::string& path) { _path = path; }
@@ -50,7 +68,8 @@ namespace by {
                 return buffer;
             else return "failed get error msg from `GetLastError`";
 #else
-            return dlerror();
+            const nchar* msg = dlerror();
+            return msg ? msg : "unknown error of dynamic library";
 #endif
         }
 
@@ -91,8 +110,6 @@ namespace by {
 #endif
         WHEN(func) .ret(tmayFunc<void*>(func));
 
-        // when error occurs:
-        rel();
         return tmayFunc<void*>(getErrMsg());
     }
 } // namespace by

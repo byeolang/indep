@@ -99,3 +99,25 @@ TEST(dlibTest, multipleCopiesShareHandle) {
     ASSERT_FALSE(lib1.isLoaded());
     ASSERT_FALSE(lib2.isLoaded());
 }
+
+TEST(dlibTest, missingFuncKeepsLibraryLoaded) {
+    dlib lib(dlib::makePaths("c")[0]);
+    ASSERT_FALSE(lib.load().has());
+
+    typedef int (*absFunc)(int);
+    auto missing = lib.accessFunc<absFunc>("there_is_no_such_function");
+    ASSERT_FALSE(missing.has());
+    ASSERT_FALSE(missing.getErr().empty());
+    ASSERT_TRUE(lib.isLoaded());
+
+    auto found = lib.accessFunc<absFunc>("abs");
+    ASSERT_TRUE(found.has());
+    ASSERT_EQ((*found)(-3), 3);
+}
+
+TEST(dlibTest, makePathsFromName) {
+    std::vector<std::string> paths = dlib::makePaths("sqlite3");
+    ASSERT_GE(paths.size(), 2);
+    ASSERT_NE(paths[0].find("sqlite3."), std::string::npos);
+    ASSERT_EQ(paths.back(), "sqlite3");
+}

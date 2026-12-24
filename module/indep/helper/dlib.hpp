@@ -67,7 +67,6 @@ namespace by {
         BY(ME(dlib))
 
     public:
-    public:
         dlib();
         dlib(const char* path);
         dlib(const std::string& path);
@@ -78,6 +77,14 @@ namespace by {
         me& operator=(const me& rhs);
 
     public:
+        /**
+         * @brief Lists the paths to try when only the name of a library is known
+         * @details "sqlite3" is `libsqlite3.so` on Linux, `libsqlite3.dylib` on macOS and `sqlite3.dll` on Windows.
+         * "c" and "m" are the standard library of C, whatever its file is called.
+         * @return paths for @ref load(), in the order to try. A name which is already a file name is included as is.
+         */
+        static std::vector<std::string> makePaths(const std::string& name);
+
         const std::string& getPath() const;
         void setPath(const std::string& path);
         void setPath(const std::string* it) BY_SIDE_FUNC(setPath);
@@ -97,7 +104,7 @@ namespace by {
          * @return tres containing function pointer on success, or error message on
          * failure
          * @note Library must be loaded first. Uses GetProcAddress on Windows, dlsym
-         * on POSIX. Automatically calls rel() on failure.
+         * on POSIX. The library stays loaded on failure.
          */
         template <typename F> tmayFunc<F> accessFunc(const std::string& name) { return accessFunc<F>(name.c_str()); }
 
