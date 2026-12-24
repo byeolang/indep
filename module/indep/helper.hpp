@@ -13,3 +13,4 @@
 #include "indep/helper/tmedium.inl"
 #include "indep/helper/tres.inl"
 #include "indep/helper/typeTrait.hpp"
+#include "indep/helper/wideStr.hpp"
