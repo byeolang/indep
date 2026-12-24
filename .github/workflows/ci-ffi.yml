@@ -1,0 +1,32 @@
+# temporary: checks feat/ffi, including real calls on Windows. remove this before merging.
+name: CI for feat/ffi
+
+on:
+  push:
+    branches: [ feat/ffi ]
+
+jobs:
+  ci:
+    uses: byeolang/build-common/.github/workflows/build.yml@v0.1.12
+    with:
+      package: false
+
+  windows-test:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: build with tests
+        shell: pwsh
+        run: |
+          (Get-Content module/CMakeLists.txt) -replace 'IF\(NOT CMAKE_SYSTEM_NAME STREQUAL Windows\)', 'IF(TRUE)' | Set-Content module/CMakeLists.txt
+          cmake -S build -B out -G "Visual Studio 17 2022" -A x64
+          cmake --build out --config Release --parallel
+          if ($LASTEXITCODE -ne 0) { Get-ChildItem -Recurse -Filter *.S.asm | ForEach-Object { Get-Content $_ -TotalCount 60 }; exit 1 }
+      - name: test
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Recurse -Filter test.exe | Select-Object -First 1
+          $dll = Get-ChildItem -Recurse -Filter indep.dll | Select-Object -First 1
+          $env:PATH = "$($dll.DirectoryName);$env:PATH"
+          & $exe.FullName "--gtest_filter=native*:dlib*"
+          exit $LASTEXITCODE
