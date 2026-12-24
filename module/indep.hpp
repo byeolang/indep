@@ -8,4 +8,5 @@
 #include "indep/fsystem.hpp"
 #include "indep/helper.hpp"
 #include "indep/macro.hpp"
+#include "indep/native.hpp"
 #include "indep/process.hpp"

@@ -66,7 +66,11 @@ ELSE(EMSCRIPTEN)
     by_package(TARGETS ${moduleName} HEADER_DIRS ${BY_MODULE_DIR})
 ENDIF(EMSCRIPTEN)
 set_target_properties(${moduleName} PROPERTIES SUFFIX ".${BY_LIBRARY_EXTENSION}")
-target_link_libraries(${moduleName} ${dependencies})
+target_link_libraries(${moduleName} PUBLIC ${dependencies})
+if(TARGET ffi)
+    target_link_libraries(${moduleName} PRIVATE ffi)
+    target_compile_definitions(${moduleName} PRIVATE BY_HAS_LIBFFI)
+endif()
 
 #       let MSVC follow macro expansion of standard:
 if ((MSVC) AND (MSVC_VERSION GREATER_EQUAL 1914))

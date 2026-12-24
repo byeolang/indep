@@ -5,6 +5,7 @@ message("building ${CMAKE_CURRENT_SOURCE_DIR}...")
 #   In fact, this lists shows like REVERSED stack diagram.
 #   it depicts the exactly dependencies for which program should be come first.
 #   The faster, The lower on Stack diagram.
+add_subdirectory(libffi)
 add_subdirectory(indep)
 
 if(PROJECT_IS_TOP_LEVEL)
