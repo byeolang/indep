@@ -39,9 +39,10 @@ namespace by {
         return {name + ".dll", name};
 #elif defined(BY_BUILD_PLATFORM_IS_MAC)
         WHEN(isStd) .ret(std::vector<std::string>{"/usr/lib/libSystem.B.dylib"});
-        // the loader doesn't look into the directory of Homebrew on Apple silicon.
+        // the loader looks into '/usr/local/lib' of Homebrew before the system, but it doesn't know the one of
+        // Apple silicon. the system can also abort the process, when it's asked for its 'libcrypto'.
         const std::string& framework = name + ".framework/" + name;
-        return {"lib" + name + ".dylib", "/opt/homebrew/lib/lib" + name + ".dylib", framework,
+        return {"/opt/homebrew/lib/lib" + name + ".dylib", "lib" + name + ".dylib", framework,
             "/Library/Frameworks/" + framework, "/System/Library/Frameworks/" + framework, name};
 #else
         // `libc.so` is a text file for the linker, not a library.

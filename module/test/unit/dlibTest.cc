@@ -120,4 +120,8 @@ TEST(dlibTest, makePathsFromName) {
     ASSERT_GE(paths.size(), 2);
     ASSERT_NE(paths[0].find("sqlite3."), std::string::npos);
     ASSERT_EQ(paths.back(), "sqlite3");
+#ifdef BY_BUILD_PLATFORM_IS_MAC
+    ASSERT_EQ(paths[0], "/opt/homebrew/lib/libsqlite3.dylib");
+    ASSERT_EQ(paths[1], "libsqlite3.dylib");
+#endif
 }
